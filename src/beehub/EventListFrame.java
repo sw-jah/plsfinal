@@ -243,7 +243,7 @@ public class EventListFrame extends JFrame {
     private String computeEventStatus(EventData e) {
         if ("삭제".equals(e.status)) return "삭제";
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now().withHour(10);
 
         String type = (e.eventType != null) ? e.eventType.trim() : "";
         boolean isSnack = false;

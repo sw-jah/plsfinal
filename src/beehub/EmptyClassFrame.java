@@ -57,7 +57,7 @@ public class EmptyClassFrame extends JFrame {
 
     public EmptyClassFrame() {
         setTitle("서울여대 꿀단지 - 빈 강의실 찾기");
-        setSize(800, 600);
+        setSize(800, 650);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(null);
@@ -92,7 +92,7 @@ public class EmptyClassFrame extends JFrame {
                 allRooms.add(new ClassRoom(building, roomName, new ArrayList<>()));
             }
 
-            System.out.println("[빈강의실] 강의실 개수: " + allRooms.size());
+            
 
         } catch (SQLException e) {
             e.printStackTrace();
@@ -140,7 +140,7 @@ public class EmptyClassFrame extends JFrame {
             count++;
         }
 
-        System.out.println("[빈강의실] " + date + " 강의 일정 레코드: " + count + "건");
+       
     }
 
     private void initHeader() {
@@ -329,14 +329,13 @@ public class EmptyClassFrame extends JFrame {
         // 이 날짜의 강의 시간표로 occupiedHours 갱신
         loadOccupiedHoursForDate(date);
 
-        // 디버그: 현재 점유 상태
-        System.out.println("==== [" + date + "] 점유 시간 상태 ====");
-        for (ClassRoom room : allRooms) {
+        
+        /*for (ClassRoom room : allRooms) {
             if (!room.occupiedHours.isEmpty()) {
                 System.out.println(" " + room.buildingName + " " + room.roomNo + " -> " + room.occupiedHours);
             }
-        }
-        System.out.println("선택 시간: " + selectedHour + "시, 선택 건물: " + selectedBuilding);
+        }*/
+        
 
         boolean found = false;
 
@@ -349,10 +348,10 @@ public class EmptyClassFrame extends JFrame {
 
             // 이 시간에 수업이 있으면 제외
             if (room.occupiedHours.contains(selectedHour)) {
-                System.out.println("수업 중 → 테이블에서 제외: "
+                /*System.out.println("수업 중 → 테이블에서 제외: "
                         + room.buildingName + " " + room.roomNo
                         + " (점유시간=" + room.occupiedHours + ")");
-                continue;
+                continue;*/
             }
 
             // 수업이 없는 강의실만 표시

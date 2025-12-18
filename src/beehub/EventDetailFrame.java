@@ -71,12 +71,7 @@ public class EventDetailFrame extends JFrame {
     }
 
     private void initUI() {
-    	System.out.println("[DEBUG] " + eventData.title
-    	        + " type=" + eventData.eventType
-    	        + " dbStatus=" + eventData.status
-    	        + " date=" + eventData.date
-    	        + " applyStart=" + eventData.applyStart
-    	        + " applyEnd=" + eventData.applyEnd);
+    	
 
         // ===== 헤더 =====
         JPanel headerPanel = new JPanel(null);
@@ -302,13 +297,13 @@ public class EventDetailFrame extends JFrame {
         String schoolYn = user.getIsFeePaid(); // is_fee_paid
         String deptYn   = user.getDeptFeeYn(); // dept_fee_yn
 
-        System.out.println("DEBUG feeType=" + fee +
-                ", schoolYn=" + schoolYn + ", deptYn=" + deptYn);
+        
 
         if (fee == FeeType.SCHOOL) {
             if (!"Y".equalsIgnoreCase(schoolYn)) {
                 showSimplePopup("신청 불가",
-                        "이 행사는 '학교 학생회비 납부자'만 신청할 수 있습니다.");
+                        "이 행사는 '학교 학생회비 납부자'만 "
+                        + "\n신청할 수 있습니다.");
                 return false;
             }
             return true;
@@ -317,7 +312,8 @@ public class EventDetailFrame extends JFrame {
         if (fee == FeeType.DEPT) {
             if (!"Y".equalsIgnoreCase(deptYn)) {
                 showSimplePopup("신청 불가",
-                        "이 행사는 과 학생회비 납부자만 신청할 수 있습니다.");
+                        "이 행사는 과 학생회비 납부자만"
+                        + "\n신청할 수 있습니다.");
                 return false;
             }
             return true;
@@ -332,7 +328,7 @@ public class EventDetailFrame extends JFrame {
         if (e == null) return "삭제";
         if ("삭제".equals(e.status)) return "삭제";
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now().withHour(10).withMinute(0);
 
         String type = (e.eventType != null) ? e.eventType.trim() : "";
         boolean isSnack = type.equalsIgnoreCase("SNACK") || type.contains("간식");
@@ -423,15 +419,26 @@ public class EventDetailFrame extends JFrame {
             field.setForeground(BROWN);
 
             final int index = i;
-            field.addKeyListener(new KeyAdapter() {
-                @Override
-                public void keyTyped(KeyEvent e) {
-                    if (field.getPassword().length >= 1) {
-                        e.consume();
-                        if (index < 3) codeFields[index + 1].requestFocus();
+            field.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+
+                private void moveNext() {
+                    if (field.getPassword().length == 1 && index < 3) {
+                        codeFields[index + 1].requestFocus();
                     }
                 }
+
+                @Override
+                public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                    moveNext();
+                }
+
+                @Override
+                public void removeUpdate(javax.swing.event.DocumentEvent e) {}
+
+                @Override
+                public void changedUpdate(javax.swing.event.DocumentEvent e) {}
             });
+
 
             codeFields[i] = field;
             codePanel.add(field);

@@ -10,6 +10,7 @@ import java.util.List;
 
 // 🔥 beehub 패키지에서 Item / ItemDAO 불러오기
 import beehub.Item;
+import beehub.ItemListFrame;
 import beehub.ItemDAO;
 
 public class AdminItemManageFrame extends JFrame {
@@ -41,6 +42,59 @@ public class AdminItemManageFrame extends JFrame {
         initUI();
         refreshList();
         setVisible(true);
+    }
+    private void showSimplePopup(String title, String message) {
+        JDialog dialog = new JDialog(this, title, true);
+        dialog.setUndecorated(true);
+        dialog.setBackground(new Color(0,0,0,0));
+        dialog.setSize(400, 250);
+        dialog.setLocationRelativeTo(this);
+
+        JPanel panel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g;
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(POPUP_BG);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 30, 30);
+                g2.setColor(BROWN);
+                g2.setStroke(new BasicStroke(3));
+                g2.drawRoundRect(1, 1, getWidth()-3, getHeight()-3, 30, 30);
+            }
+        };
+        panel.setLayout(null);
+        dialog.add(panel);
+
+        JLabel titleLabel = new JLabel(title, SwingConstants.CENTER);
+        titleLabel.setFont(uiFont.deriveFont(18f));
+        titleLabel.setForeground(BROWN);
+        titleLabel.setBounds(20, 45, 360, 25);
+        panel.add(titleLabel);
+
+        JLabel msgLabel = new JLabel(
+                "<html><div style='text-align:center;'>" + message.replace("\n","<br>") + "</div></html>",
+                SwingConstants.CENTER
+        );
+        msgLabel.setFont(uiFont.deriveFont(16f));
+        msgLabel.setForeground(BROWN);
+        msgLabel.setBounds(20, 75, 360, 60);
+        panel.add(msgLabel);
+
+        JButton okBtn = new JButton("확인");
+        okBtn.setFont(uiFont.deriveFont(16f));
+        okBtn.setBackground(BROWN);
+        okBtn.setForeground(Color.WHITE);
+        okBtn.setFocusPainted(false);
+        okBtn.setBorder(new RoundedBorder(15, BROWN, 1));
+        okBtn.setBounds(135, 160, 130, 45);
+        okBtn.addActionListener(e -> dialog.dispose());
+        panel.add(okBtn);
+
+        dialog.setVisible(true);
+    }
+
+    private void showErrorPopup(String title, String message) {
+        showSimplePopup(title, message);
     }
 
     private void initUI() {
@@ -201,12 +255,9 @@ public class AdminItemManageFrame extends JFrame {
             boolean rented = ItemDAO.getInstance().isItemRented(item.getItemId());
 
             if (rented) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "현재 누군가 대여 중인 물품은 삭제할 수 없습니다.",
-                        "삭제 불가",
-                        JOptionPane.ERROR_MESSAGE
-                );
+                // ✅ 기본 JOptionPane 대신 커스텀 팝업으로
+            	showErrorPopup("삭제 불가", "현재 누군가 대여 중인 물품은\n삭제할 수 없습니다.");
+
                 return;
             }
 
@@ -309,8 +360,13 @@ public class AdminItemManageFrame extends JFrame {
     }
 
     private static class RoundedBorder implements Border {
-        private int r; private Color c;
+        private int r; private Color c; private int thickness;
         public RoundedBorder(int r, Color c) { this.r=r; this.c=c; }
+        public RoundedBorder(int radius, Color color, int thickness) {
+            this.r = radius;
+            this.c = color;
+            this.thickness = thickness;
+        }
         public Insets getBorderInsets(Component c) { return new Insets(r/2,r/2,r/2,r/2); }
         public boolean isBorderOpaque() { return false; }
         public void paintBorder(Component c, Graphics g, int x, int y, int w, int h) {
